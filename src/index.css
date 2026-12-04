@@ -95,8 +95,8 @@ svg { flex-shrink: 0; }
   color: #fff;
 }
 .header-inner { max-width: 1120px; margin: 0 auto; height: 100%; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; }
-.header-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.menu-btn { border: 0; background: none; color: #fff; width: 40px; height: 40px; margin-left: -8px; border-radius: 10px; display: grid; place-items: center; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.menu-btn { border: 0; background: none; color: #fff; width: 40px; height: 40px; margin-right: -8px; border-radius: 10px; display: grid; place-items: center; }
 .menu-btn:hover { background: var(--primary-dark); }
 .logo { border: 0; background: none; font-weight: 800; font-size: 1.15rem; color: #fff; padding: 0; display: flex; gap: 8px; align-items: center; letter-spacing: -0.01em; }
 .top-nav { display: none; gap: 4px; }
@@ -491,9 +491,9 @@ textarea { resize: vertical; }
 .drawer-backdrop { position: absolute; inset: 0; background: var(--overlay); opacity: 0; transition: opacity 0.25s; }
 .drawer-root.open .drawer-backdrop { opacity: 1; }
 .drawer {
-  position: absolute; top: 0; bottom: 0; left: 0; width: min(320px, 86vw);
-  background: var(--card); display: flex; flex-direction: column; box-shadow: 8px 0 30px rgb(0 0 0 / 0.2);
-  transform: translateX(-102%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: absolute; top: 0; bottom: 0; right: 0; width: min(320px, 86vw);
+  background: var(--card); display: flex; flex-direction: column; box-shadow: -8px 0 30px rgb(0 0 0 / 0.2);
+  transform: translateX(102%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .drawer-root.open .drawer { transform: none; }

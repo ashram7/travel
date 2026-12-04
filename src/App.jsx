@@ -156,21 +156,21 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="header-inner">
-          <div className="header-left">
+          <button type="button" className="logo" onClick={() => goTab('home')}>
+            <Plane size={22} aria-hidden="true" /> <span>여행 플래너</span>
+          </button>
+          <div className="header-right">
+            <nav className="top-nav" aria-label="주요 메뉴">
+              {TABS.map((t) => (
+                <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => goTab(t.id)}>
+                  <TabIcon tab={t} active={tab === t.id} /> {t.label}
+                </button>
+              ))}
+            </nav>
             <button type="button" className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="전체 메뉴 열기" aria-expanded={menuOpen} aria-controls="side-menu">
               <Menu size={24} aria-hidden="true" />
             </button>
-            <button type="button" className="logo" onClick={() => goTab('home')}>
-              <Plane size={22} aria-hidden="true" /> <span>여행 플래너</span>
-            </button>
           </div>
-          <nav className="top-nav" aria-label="주요 메뉴">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => goTab(t.id)}>
-                <TabIcon tab={t} active={tab === t.id} /> {t.label}
-              </button>
-            ))}
-          </nav>
         </div>
       </header>
 
