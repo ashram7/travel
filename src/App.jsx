@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Compass, Heart, House, Plane, Search, Settings, User } from 'lucide-react'
+import { Compass, Heart, House, Menu, Plane, Search, Settings, User } from 'lucide-react'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { useTheme } from './hooks/useTheme'
 import { ATTRACTIONS } from './data/attractions'
 import AttractionCard from './components/AttractionCard'
 import FilterBar, { filterAttractions } from './components/FilterBar'
@@ -8,7 +9,8 @@ import AddToTripModal from './components/AddToTripModal'
 import TripForm from './components/TripForm'
 import TripList from './components/TripList'
 import TripDetail, { makeItemFromAttraction } from './components/TripDetail'
-import HomeView from './components/HomeView'
+import HomeView, { dDay, upcomingTrip } from './components/HomeView'
+import SideMenu from './components/SideMenu'
 import SettingsView from './components/SettingsView'
 import { dayCount, resizeDays, uid } from './utils/helpers'
 
@@ -45,6 +47,8 @@ export default function App() {
 
   const [adding, setAdding] = useState(null) // 일정에 추가할 관광지
   const [tripForm, setTripForm] = useState(null) // { trip?: Trip, pendingAttraction?: Attraction }
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { mode: themeMode, setMode: setThemeMode, resolved: theme } = useTheme()
   const [toast, setToast] = useState('')
   const toastTimer = useRef()
 
@@ -73,6 +77,22 @@ export default function App() {
     setTab('my') // goTab은 같은 탭에서 누르면 목록으로 돌아가므로 직접 설정
     window.scrollTo({ top: 0 })
   }
+
+  const openFavorites = () => {
+    setMySub('favorites')
+    setActiveTripId(null)
+    setTab('my')
+    window.scrollTo({ top: 0 })
+  }
+
+  const searchRegion = (r) => {
+    setQuery('')
+    setRegion(r)
+    setCategory('전체')
+    goTab('search')
+  }
+
+  const next = upcomingTrip(trips)
 
   const toggleFavorite = (id) => {
     const on = favorites.includes(id)
@@ -136,9 +156,14 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="header-inner">
-          <button type="button" className="logo" onClick={() => goTab('home')}>
-            <Plane size={22} aria-hidden="true" /> <span>여행 플래너</span>
-          </button>
+          <div className="header-left">
+            <button type="button" className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="전체 메뉴 열기" aria-expanded={menuOpen} aria-controls="side-menu">
+              <Menu size={24} aria-hidden="true" />
+            </button>
+            <button type="button" className="logo" onClick={() => goTab('home')}>
+              <Plane size={22} aria-hidden="true" /> <span>여행 플래너</span>
+            </button>
+          </div>
           <nav className="top-nav" aria-label="주요 메뉴">
             {TABS.map((t) => (
               <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => goTab(t.id)}>
@@ -162,11 +187,7 @@ export default function App() {
             }}
             onOpenTrip={openTrip}
             onCreateTrip={() => setTripForm({})}
-            onOpenFavorites={() => {
-              setMySub('favorites')
-              setActiveTripId(null)
-              goTab('my')
-            }}
+            onOpenFavorites={openFavorites}
           />
         )}
 
@@ -249,6 +270,9 @@ export default function App() {
           <div className="container">
             <SettingsView
               trips={trips}
+              themeMode={themeMode}
+              theme={theme}
+              onThemeMode={setThemeMode}
               favorites={favorites}
               notify={notify}
               onImport={({ trips: t, favorites: f }) => {
@@ -274,6 +298,24 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      <SideMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        tabs={TABS}
+        tab={tab}
+        onTab={(id) => {
+          if (id === 'my') setActiveTripId(null)
+          goTab(id)
+        }}
+        onFavorites={openFavorites}
+        onCreateTrip={() => setTripForm({})}
+        onRegion={searchRegion}
+        favoritesCount={favorites.length}
+        upcoming={next && { title: next.title, dday: dDay(next), open: () => openTrip(next.id) }}
+        theme={themeMode}
+        onTheme={(m) => { setThemeMode(m); notify(m === 'auto' ? '시스템 설정에 맞춰 테마를 바꿔요' : m === 'dark' ? '다크 모드를 켰어요' : '밝은 모드를 켰어요') }}
+      />
 
       {adding && (
         <AddToTripModal

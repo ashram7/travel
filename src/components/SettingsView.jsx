@@ -1,6 +1,7 @@
 import { useRef } from 'react'
-import { Database, Download, ImageOff, Info, RotateCcw, Upload } from 'lucide-react'
+import { Database, Download, ImageOff, Info, Palette, RotateCcw, Upload } from 'lucide-react'
 import { DuoIcon } from './icons'
+import { THEME_OPTIONS } from './SideMenu'
 import { ATTRACTION_MAP } from '../data/attractions'
 import { clearImageCache } from '../hooks/useWikiImage'
 import { toDateStr } from '../utils/helpers'
@@ -30,7 +31,7 @@ function storageSize() {
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`
 }
 
-export default function SettingsView({ trips, favorites, onImport, onReset, notify }) {
+export default function SettingsView({ trips, favorites, onImport, onReset, notify, themeMode, theme, onThemeMode }) {
   const fileRef = useRef(null)
   const places = trips.reduce((s, t) => s + t.days.flat().length, 0)
 
@@ -82,6 +83,33 @@ export default function SettingsView({ trips, favorites, onImport, onReset, noti
           <h2>설정</h2>
           <p className="muted">데이터는 이 브라우저(LocalStorage)에만 저장돼요.</p>
         </div>
+      </div>
+
+      <div className="card settings-group">
+        <h3 className="group-title" id="theme-title"><Palette size={18} className="ic" aria-hidden="true" /> 화면 테마</h3>
+        <div className="theme-switch" role="radiogroup" aria-labelledby="theme-title">
+          {THEME_OPTIONS.map((o) => {
+            const Icon = o.icon
+            return (
+              <button
+                key={o.id}
+                type="button"
+                role="radio"
+                aria-checked={themeMode === o.id}
+                className={themeMode === o.id ? 'active' : ''}
+                onClick={() => onThemeMode(o.id)}
+              >
+                <span className={`theme-preview ${o.id}`} aria-hidden="true"><Icon size={20} /></span>
+                {o.label}
+              </button>
+            )
+          })}
+        </div>
+        <p className="hint">
+          {themeMode === 'auto'
+            ? `기기 설정을 따라 자동으로 바뀌어요. 지금은 ${theme === 'dark' ? '다크' : '밝은'} 모드예요.`
+            : '선택한 테마가 이 브라우저에 저장돼요.'}
+        </p>
       </div>
 
       <div className="card settings-group">

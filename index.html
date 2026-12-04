@@ -7,6 +7,15 @@
     <meta name="theme-color" content="#5c1680" />
     <meta name="description" content="지역별 관광지를 검색하고 나만의 날짜별 여행 일정과 경비를 계획하세요." />
     <title>여행 플래너</title>
+    <script>
+      // 첫 화면 깜빡임 방지: React가 뜨기 전에 저장된 테마를 적용
+      (function () {
+        var mode = 'auto'
+        try { mode = JSON.parse(localStorage.getItem('travel-planner:theme')) || 'auto' } catch (e) {}
+        var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

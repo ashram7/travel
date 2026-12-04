@@ -1,21 +1,22 @@
 import { useState } from 'react'
-import { CalendarDays, ChevronDown, ChevronRight, MapPin, Plus, Search } from 'lucide-react'
-import AttractionImage from './AttractionImage'
+import { CalendarDays, ChevronDown, ChevronRight, Plus, Search } from 'lucide-react'
+import PickCarousel from './PickCarousel'
 import { DuoIcon, REGION_ICON } from './icons'
 import { ATTRACTIONS, CATEGORIES, REGIONS } from '../data/attractions'
 import { dayCount, formatRange, parseDate, toDateStr } from '../utils/helpers'
 
 // 지역별 대표 관광지 (각 지역의 첫 번째)
 const PICKS = REGIONS.map((r) => ATTRACTIONS.find((a) => a.region === r))
+const COUNT_BY_REGION = Object.fromEntries(REGIONS.map((r) => [r, ATTRACTIONS.filter((a) => a.region === r).length]))
 
-function upcomingTrip(trips) {
+export function upcomingTrip(trips) {
   const today = toDateStr(new Date())
   return [...trips]
     .filter((t) => t.endDate >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
 }
 
-function dDay(trip) {
+export function dDay(trip) {
   const today = toDateStr(new Date())
   if (trip.startDate <= today) return '여행 중'
   const diff = Math.round((parseDate(trip.startDate) - parseDate(today)) / 86400000)
@@ -125,17 +126,11 @@ export default function HomeView({ trips, favorites, onSearch, onOpenTrip, onCre
             더보기 <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
-        <div className="pick-row">
-          {PICKS.map((a) => (
-            <button key={a.id} type="button" className="mini-card" onClick={() => onSearch({ query: '', region: a.region, category: '전체' })}>
-              <AttractionImage attraction={a} />
-              <div className="mini-body">
-                <strong>{a.name}</strong>
-                <span className="icon-line"><MapPin size={13} aria-hidden="true" /> {a.region}</span>
-              </div>
-            </button>
-          ))}
-        </div>
+        <PickCarousel
+          items={PICKS}
+          countByRegion={COUNT_BY_REGION}
+          onSelect={(a) => onSearch({ query: '', region: a.region, category: '전체' })}
+        />
       </div>
     </div>
   )
