@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { ChevronRight, Heart, Monitor, Moon, Plane, Plus, Sun, X } from 'lucide-react'
+import { ChevronRight, Heart, Monitor, Moon, Plus, Sun, X } from 'lucide-react'
 import { REGION_ICON } from './icons'
+import { LogoMark } from './Logo'
 import { REGIONS } from '../data/attractions'
 import pkg from '../../package.json'
 
@@ -41,7 +42,7 @@ export default function SideMenu({ open, onClose, tabs, tab, onTab, onFavorites,
       <div className="drawer-backdrop" onClick={onClose} />
       <aside id="side-menu" className="drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴">
         <div className="drawer-head">
-          <span className="drawer-logo"><Plane size={20} aria-hidden="true" /> 여행 플래너</span>
+          <span className="drawer-logo"><LogoMark size={26} /> 여행 플래너</span>
           <button ref={closeBtn} type="button" className="drawer-close" onClick={onClose} aria-label="메뉴 닫기"><X size={22} /></button>
         </div>
 

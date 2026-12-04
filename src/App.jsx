@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Compass, Heart, House, Menu, Plane, Search, Settings, User } from 'lucide-react'
+import { Compass, Heart, House, Menu, Search, Settings, User } from 'lucide-react'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useTheme } from './hooks/useTheme'
 import { ATTRACTIONS } from './data/attractions'
@@ -11,6 +11,7 @@ import TripList from './components/TripList'
 import TripDetail, { makeItemFromAttraction } from './components/TripDetail'
 import HomeView, { dDay, upcomingTrip } from './components/HomeView'
 import SideMenu from './components/SideMenu'
+import Logo from './components/Logo'
 import SettingsView from './components/SettingsView'
 import { dayCount, resizeDays, uid } from './utils/helpers'
 
@@ -156,8 +157,8 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="header-inner">
-          <button type="button" className="logo" onClick={() => goTab('home')}>
-            <Plane size={22} aria-hidden="true" /> <span>여행 플래너</span>
+          <button type="button" className="logo" aria-label="여행 플래너 홈" onClick={() => goTab('home')}>
+            <Logo size={34} />
           </button>
           <div className="header-right">
             <nav className="top-nav" aria-label="주요 메뉴">
