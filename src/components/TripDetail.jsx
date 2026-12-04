@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArrowLeft, ArrowUpDown, CalendarDays, ChevronDown, ChevronUp, NotebookPen, Pencil, Plus, Users, Wallet, X } from 'lucide-react'
 import AttractionImage from './AttractionImage'
 import AttractionPicker from './AttractionPicker'
 import ItemModal from './ItemModal'
@@ -60,9 +61,9 @@ export default function TripDetail({ trip, favorites, onUpdate, onEdit, onDelete
   return (
     <section className="trip-detail">
       <div className="detail-head">
-        <button type="button" className="btn btn-ghost" onClick={onBack}>← 목록</button>
+        <button type="button" className="btn btn-ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> 목록</button>
         <div className="detail-actions">
-          <button type="button" className="btn btn-sm" onClick={onEdit}>✎ 수정</button>
+          <button type="button" className="btn btn-sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> 수정</button>
           <button type="button" className="btn btn-sm btn-danger" onClick={onDelete}>삭제</button>
         </div>
       </div>
@@ -70,14 +71,14 @@ export default function TripDetail({ trip, favorites, onUpdate, onEdit, onDelete
       <div className="detail-hero">
         <span className="badge">{trip.region}</span>
         <h2>{trip.title}</h2>
-        <p className="muted">
-          📅 {formatRange(trip.startDate, trip.endDate)} ({n > 1 ? `${n - 1}박 ${n}일` : '당일'}) · 👥 {trip.people}명 · 💰 {won(total)}
+        <p className="muted icon-line">
+          <CalendarDays size={16} aria-hidden="true" /> {formatRange(trip.startDate, trip.endDate)} ({n > 1 ? `${n - 1}박 ${n}일` : '당일'}) <Users size={16} aria-hidden="true" /> {trip.people}명 <Wallet size={16} aria-hidden="true" /> {won(total)}
         </p>
       </div>
 
       <div className="segmented" role="tablist">
-        <button type="button" role="tab" aria-selected={view === 'schedule'} className={view === 'schedule' ? 'active' : ''} onClick={() => setView('schedule')}>🗓️ 일정</button>
-        <button type="button" role="tab" aria-selected={view === 'budget'} className={view === 'budget' ? 'active' : ''} onClick={() => setView('budget')}>💰 경비</button>
+        <button type="button" role="tab" aria-selected={view === 'schedule'} className={view === 'schedule' ? 'active' : ''} onClick={() => setView('schedule')}><CalendarDays size={17} aria-hidden="true" /> 일정</button>
+        <button type="button" role="tab" aria-selected={view === 'budget'} className={view === 'budget' ? 'active' : ''} onClick={() => setView('budget')}><Wallet size={17} aria-hidden="true" /> 경비</button>
       </div>
 
       {view === 'budget' ? (
@@ -96,7 +97,7 @@ export default function TripDetail({ trip, favorites, onUpdate, onEdit, onDelete
                   <div className="day-head-right">
                     {dayCost > 0 && <span className="muted small-text">{won(dayCost)}</span>}
                     {items.length > 1 && (
-                      <button type="button" className="btn btn-sm btn-ghost" onClick={() => sortByTime(d)}>시간순 ⇅</button>
+                      <button type="button" className="btn btn-sm btn-ghost" onClick={() => sortByTime(d)}><ArrowUpDown size={15} aria-hidden="true" /> 시간순</button>
                     )}
                   </div>
                 </div>
@@ -110,7 +111,7 @@ export default function TripDetail({ trip, favorites, onUpdate, onEdit, onDelete
                       return (
                         <li key={item.id} className="timeline-item">
                           <button type="button" className="timeline-main" onClick={() => setEditing({ dayIndex: d, itemId: item.id })}>
-                            {a ? <AttractionImage attraction={a} className="thumb" /> : <div className="img-box thumb img-fallback"><span>📝</span></div>}
+                            {a ? <AttractionImage attraction={a} className="thumb" /> : <div className="img-box thumb img-fallback"><NotebookPen className="fallback-icon" strokeWidth={1.75} aria-hidden="true" /></div>}
                             <div className="timeline-info">
                               <span className="time">{item.time || '시간 미정'}</span>
                               <strong>{item.title}</strong>
@@ -119,9 +120,9 @@ export default function TripDetail({ trip, favorites, onUpdate, onEdit, onDelete
                             </div>
                           </button>
                           <div className="timeline-tools">
-                            <button type="button" className="icon-btn small" disabled={i === 0} onClick={() => move(d, i, -1)} aria-label={`${item.title} 위로`}>▲</button>
-                            <button type="button" className="icon-btn small" disabled={i === items.length - 1} onClick={() => move(d, i, 1)} aria-label={`${item.title} 아래로`}>▼</button>
-                            <button type="button" className="icon-btn small" onClick={() => { removeItem(d, item.id); notify(`'${item.title}' 삭제됨`) }} aria-label={`${item.title} 삭제`}>✕</button>
+                            <button type="button" className="icon-btn small" disabled={i === 0} onClick={() => move(d, i, -1)} aria-label={`${item.title} 위로`}><ChevronUp size={18} /></button>
+                            <button type="button" className="icon-btn small" disabled={i === items.length - 1} onClick={() => move(d, i, 1)} aria-label={`${item.title} 아래로`}><ChevronDown size={18} /></button>
+                            <button type="button" className="icon-btn small" onClick={() => { removeItem(d, item.id); notify(`'${item.title}' 삭제됨`) }} aria-label={`${item.title} 삭제`}><X size={16} /></button>
                           </div>
                         </li>
                       )
@@ -130,8 +131,8 @@ export default function TripDetail({ trip, favorites, onUpdate, onEdit, onDelete
                 )}
 
                 <div className="day-add">
-                  <button type="button" className="btn btn-sm btn-primary" onClick={() => setPicker(d)}>+ 관광지</button>
-                  <button type="button" className="btn btn-sm" onClick={() => setEditing({ dayIndex: d, itemId: null })}>+ 직접 입력</button>
+                  <button type="button" className="btn btn-sm btn-primary" onClick={() => setPicker(d)}><Plus size={16} aria-hidden="true" /> 관광지</button>
+                  <button type="button" className="btn btn-sm" onClick={() => setEditing({ dayIndex: d, itemId: null })}><Plus size={16} aria-hidden="true" /> 직접 입력</button>
                 </div>
               </div>
             )

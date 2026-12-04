@@ -85,6 +85,16 @@ function request(title, cb) {
   return () => listeners.get(title)?.delete(cb)
 }
 
+/** 이미지 캐시 비우기 (설정 화면) */
+export function clearImageCache() {
+  cache = {}
+  try {
+    localStorage.removeItem(CACHE_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
 /** @returns {string|null} null = 로딩 중, '' = 이미지 없음 */
 export function useWikiImage(title) {
   const [src, setSrc] = useState(() => (title && title in cache ? cache[title] : null))

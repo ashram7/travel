@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Check, Heart, Plus } from 'lucide-react'
 import Modal from './Modal'
 import AttractionImage from './AttractionImage'
 import FilterBar, { filterAttractions } from './FilterBar'
@@ -21,7 +22,7 @@ export default function AttractionPicker({ trip, dayIndex, favorites, onPick, on
       <FilterBar query={query} onQuery={setQuery} region={region} onRegion={setRegion} />
       <label className="toggle">
         <input type="checkbox" checked={onlyFav} onChange={(e) => setOnlyFav(e.target.checked)} />
-        <span>♥ 즐겨찾기만 보기</span>
+        <span className="icon-line"><Heart size={16} className="ic-yellow" fill="currentColor" aria-hidden="true" /> 즐겨찾기만 보기</span>
       </label>
       {list.length === 0 ? (
         <p className="empty small muted">조건에 맞는 관광지가 없어요.</p>
@@ -41,7 +42,7 @@ export default function AttractionPicker({ trip, dayIndex, favorites, onPick, on
                   className={`btn btn-sm ${added ? '' : 'btn-primary'}`}
                   onClick={() => onPick(a)}
                 >
-                  {added ? '✓ 또 추가' : '+ 추가'}
+                  {added ? <><Check size={15} aria-hidden="true" /> 또 추가</> : <><Plus size={15} aria-hidden="true" /> 추가</>}
                 </button>
               </li>
             )

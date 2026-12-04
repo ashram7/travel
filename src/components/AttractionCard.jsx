@@ -1,3 +1,4 @@
+import { Clock, Heart, Plus, Ticket } from 'lucide-react'
 import AttractionImage from './AttractionImage'
 import { won } from '../utils/helpers'
 
@@ -11,9 +12,9 @@ export default function AttractionCard({ attraction: a, isFavorite, onToggleFavo
           className={`fav-btn ${isFavorite ? 'active' : ''}`}
           onClick={() => onToggleFavorite(a.id)}
           aria-pressed={isFavorite}
-          aria-label={isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+          aria-label={isFavorite ? `${a.name} 즐겨찾기 해제` : `${a.name} 즐겨찾기 추가`}
         >
-          {isFavorite ? '♥' : '♡'}
+          <Heart size={20} strokeWidth={2} fill={isFavorite ? 'currentColor' : 'none'} />
         </button>
         <span className="badge region-badge">{a.region}</span>
       </div>
@@ -29,11 +30,11 @@ export default function AttractionCard({ attraction: a, isFavorite, onToggleFavo
           ))}
         </div>
         <div className="card-meta">
-          <span>🎟️ {a.fee ? won(a.fee) : '무료'}</span>
-          <span>⏱️ 약 {a.hours}시간</span>
+          <span><Ticket size={16} className="ic" aria-hidden="true" /> {a.fee ? won(a.fee) : '무료'}</span>
+          <span><Clock size={16} className="ic" aria-hidden="true" /> 약 {a.hours}시간</span>
         </div>
         <button type="button" className="btn btn-primary btn-block" onClick={() => onAdd(a)}>
-          + 일정에 추가
+          <Plus size={18} aria-hidden="true" /> 일정에 추가
         </button>
       </div>
     </article>

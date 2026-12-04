@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { MapPin } from 'lucide-react'
 import { useWikiImage } from '../hooks/useWikiImage'
-import { CATEGORY_EMOJI } from '../data/attractions'
+import { CATEGORY_ICON } from './icons'
 
 export default function AttractionImage({ attraction, className = '' }) {
   const src = useWikiImage(attraction?.wiki)
@@ -8,9 +9,10 @@ export default function AttractionImage({ attraction, className = '' }) {
 
   if (src === null) return <div className={`img-box skeleton ${className}`} />
   if (!src || broken) {
+    const Icon = CATEGORY_ICON[attraction?.category] ?? MapPin
     return (
       <div className={`img-box img-fallback ${className}`} data-cat={attraction?.category}>
-        <span>{CATEGORY_EMOJI[attraction?.category] ?? '📍'}</span>
+        <Icon className="fallback-icon" strokeWidth={1.75} aria-hidden="true" />
       </div>
     )
   }

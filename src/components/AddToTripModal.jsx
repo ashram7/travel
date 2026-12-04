@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Plus, TriangleAlert } from 'lucide-react'
 import Modal from './Modal'
 import AttractionImage from './AttractionImage'
 import { addDays, formatDay, formatRange, won } from '../utils/helpers'
@@ -37,7 +38,7 @@ export default function AddToTripModal({ attraction, trips, onAdd, onCreateTrip,
       {trips.length === 0 ? (
         <div className="empty small">
           <p>아직 만든 여행이 없어요.</p>
-          <button type="button" className="btn btn-primary" onClick={onCreateTrip}>+ 새 여행 만들기</button>
+          <button type="button" className="btn btn-primary" onClick={onCreateTrip}><Plus size={18} aria-hidden="true" /> 새 여행 만들기</button>
         </div>
       ) : (
         <>
@@ -54,7 +55,7 @@ export default function AddToTripModal({ attraction, trips, onAdd, onCreateTrip,
                 <span className="muted">{t.region} · {formatRange(t.startDate, t.endDate)}</span>
               </button>
             ))}
-            <button type="button" className="option option-new" onClick={onCreateTrip}>+ 새 여행 만들기</button>
+            <button type="button" className="option option-new" onClick={onCreateTrip}><Plus size={18} aria-hidden="true" /> 새 여행 만들기</button>
           </div>
 
           {trip && (
@@ -73,7 +74,7 @@ export default function AddToTripModal({ attraction, trips, onAdd, onCreateTrip,
                 <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
               </label>
               {trip.region !== attraction.region && trip.region !== '기타' && (
-                <p className="hint">⚠️ 이 여행의 지역({trip.region})과 관광지 지역({attraction.region})이 달라요.</p>
+                <p className="hint warn"><TriangleAlert size={16} aria-hidden="true" /> 이 여행의 지역({trip.region})과 관광지 지역({attraction.region})이 달라요.</p>
               )}
             </>
           )}

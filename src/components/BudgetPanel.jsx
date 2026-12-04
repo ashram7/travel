@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Pencil, Trash2 } from 'lucide-react'
+import { EXPENSE_ICON } from './icons'
 import { EXPENSE_CATEGORIES } from '../data/attractions'
 import { calcBudget, uid, won } from '../utils/helpers'
 
@@ -66,7 +68,7 @@ export default function BudgetPanel({ trip, onUpdate }) {
         <ul className="bar-list">
           {b.byCategory.map((c) => (
             <li key={c.id}>
-              <span className="bar-label">{c.emoji} {c.label}</span>
+              <span className="bar-label"><Ico id={c.id} /> {c.label}</span>
               <div className="bar"><div style={{ width: `${(c.amount / max) * 100}%`, background: c.color }} /></div>
               <span className="bar-value">{won(c.amount)}</span>
             </li>
@@ -79,7 +81,7 @@ export default function BudgetPanel({ trip, onUpdate }) {
         <h4 className="section-label">{editingId ? '경비 수정' : '경비 추가'}</h4>
         <form className="expense-form" onSubmit={submit}>
           <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} aria-label="분류">
-            {EXPENSE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.label}</option>)}
+            {EXPENSE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
           <input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="내용 (예: KTX 왕복)" aria-label="내용" maxLength={40} />
           <input type="number" inputMode="numeric" min="0" step="1000" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="금액(원)" aria-label="금액" required />
@@ -100,10 +102,10 @@ export default function BudgetPanel({ trip, onUpdate }) {
               return (
                 <li key={x.id} className={editingId === x.id ? 'editing' : ''}>
                   <span className="dot" style={{ background: c.color }} />
-                  <span className="expense-label">{c.emoji} {x.label}</span>
+                  <span className="expense-label"><Ico id={c.id} /> {x.label}</span>
                   <strong>{won(x.amount)}</strong>
-                  <button type="button" className="icon-btn small" onClick={() => startEdit(x)} aria-label={`${x.label} 수정`}>✎</button>
-                  <button type="button" className="icon-btn small" onClick={() => remove(x.id)} aria-label={`${x.label} 삭제`}>🗑</button>
+                  <button type="button" className="icon-btn small" onClick={() => startEdit(x)} aria-label={`${x.label} 수정`}><Pencil size={16} /></button>
+                  <button type="button" className="icon-btn small" onClick={() => remove(x.id)} aria-label={`${x.label} 삭제`}><Trash2 size={16} /></button>
                 </li>
               )
             })}
@@ -112,4 +114,9 @@ export default function BudgetPanel({ trip, onUpdate }) {
       </div>
     </div>
   )
+}
+
+function Ico({ id }) {
+  const Icon = EXPENSE_ICON[id] ?? EXPENSE_ICON.etc
+  return <Icon size={16} className="ic" aria-hidden="true" />
 }

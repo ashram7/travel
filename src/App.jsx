@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Compass, Heart, House, Plane, Search, Settings, User } from 'lucide-react'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { ATTRACTIONS } from './data/attractions'
 import AttractionCard from './components/AttractionCard'
@@ -7,18 +8,35 @@ import AddToTripModal from './components/AddToTripModal'
 import TripForm from './components/TripForm'
 import TripList from './components/TripList'
 import TripDetail, { makeItemFromAttraction } from './components/TripDetail'
+import HomeView from './components/HomeView'
+import SettingsView from './components/SettingsView'
 import { dayCount, resizeDays, uid } from './utils/helpers'
 
+// fill: 활성 상태에서 아이콘을 채움 (Figma 하단바: 활성 = 보라 채움 아이콘)
 const TABS = [
-  { id: 'explore', label: '탐색', icon: '🔍' },
-  { id: 'favorites', label: '즐겨찾기', icon: '♥' },
-  { id: 'trips', label: '내 일정', icon: '🗓️' },
+  { id: 'home', label: '홈', icon: House, fill: true },
+  { id: 'search', label: '검색', icon: Search },
+  { id: 'my', label: '내 여행', icon: User, fill: true },
+  { id: 'settings', label: '설정', icon: Settings },
 ]
+
+function TabIcon({ tab, active }) {
+  const Icon = tab.icon
+  return (
+    <Icon
+      size={24}
+      strokeWidth={active && !tab.fill ? 2.6 : 2}
+      fill={active && tab.fill ? 'currentColor' : 'none'}
+      aria-hidden="true"
+    />
+  )
+}
 
 export default function App() {
   const [trips, setTrips] = useLocalStorage('travel-planner:trips', [])
   const [favorites, setFavorites] = useLocalStorage('travel-planner:favorites', [])
-  const [tab, setTab] = useState('explore')
+  const [tab, setTab] = useState('home')
+  const [mySub, setMySub] = useState('trips') // 내 여행 탭: 'trips' | 'favorites'
   const [activeTripId, setActiveTripId] = useState(null)
 
   const [query, setQuery] = useState('')
@@ -41,11 +59,25 @@ export default function App() {
 
   const filtered = useMemo(() => filterAttractions(ATTRACTIONS, { query, region, category }), [query, region, category])
   const favoriteList = useMemo(() => ATTRACTIONS.filter((a) => favorites.includes(a.id)), [favorites])
+  const placeCount = trips.reduce((s, t) => s + t.days.flat().length, 0)
+
+  const goTab = (id) => {
+    if (id === 'my' && tab === 'my') setActiveTripId(null)
+    setTab(id)
+    window.scrollTo({ top: 0 })
+  }
+
+  const openTrip = (id) => {
+    setActiveTripId(id)
+    setMySub('trips')
+    setTab('my') // goTab은 같은 탭에서 누르면 목록으로 돌아가므로 직접 설정
+    window.scrollTo({ top: 0 })
+  }
 
   const toggleFavorite = (id) => {
     const on = favorites.includes(id)
     setFavorites(on ? favorites.filter((f) => f !== id) : [...favorites, id])
-    notify(on ? '즐겨찾기에서 삭제했어요' : '즐겨찾기에 추가했어요 ♥')
+    notify(on ? '즐겨찾기에서 삭제했어요' : '즐겨찾기에 추가했어요')
   }
 
   const updateTrip = (trip) =>
@@ -74,10 +106,7 @@ export default function App() {
       if (pending) trip.days[0].push(makeItemFromAttraction(pending, trip.people))
       setTrips((list) => [...list, trip])
       notify(pending ? `'${trip.title}' Day 1에 ${pending.name} 추가됨` : `'${trip.title}' 여행을 만들었어요`)
-      if (!pending) {
-        setActiveTripId(trip.id)
-        setTab('trips')
-      }
+      if (!pending) openTrip(trip.id)
     }
     setTripForm(null)
   }
@@ -87,12 +116,6 @@ export default function App() {
     setTrips((list) => list.filter((t) => t.id !== trip.id))
     setActiveTripId(null)
     notify('여행을 삭제했어요')
-  }
-
-  const goTab = (id) => {
-    setTab(id)
-    if (id === 'trips' && tab === 'trips') setActiveTripId(null)
-    window.scrollTo({ top: 0 })
   }
 
   const renderGrid = (list) => (
@@ -113,26 +136,45 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="header-inner">
-          <button type="button" className="logo" onClick={() => goTab('explore')}>
-            ✈️ <span>여행 플래너</span>
+          <button type="button" className="logo" onClick={() => goTab('home')}>
+            <Plane size={22} aria-hidden="true" /> <span>여행 플래너</span>
           </button>
           <nav className="top-nav" aria-label="주요 메뉴">
             {TABS.map((t) => (
-              <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => goTab(t.id)}>
-                {t.icon} {t.label}
-                {t.id === 'favorites' && favorites.length > 0 && <em className="nav-count">{favorites.length}</em>}
+              <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => goTab(t.id)}>
+                <TabIcon tab={t} active={tab === t.id} /> {t.label}
               </button>
             ))}
           </nav>
         </div>
       </header>
 
-      <main className="container">
-        {tab === 'explore' && (
-          <section>
-            <div className="hero">
-              <h1>어디로 떠나볼까요?</h1>
-              <p>지역별 관광지를 둘러보고, 마음에 드는 곳을 날짜별 일정에 담아보세요.</p>
+      <main>
+        {tab === 'home' && (
+          <HomeView
+            trips={trips}
+            favorites={favorites}
+            onSearch={({ query: q, region: r, category: c }) => {
+              setQuery(q)
+              setRegion(r)
+              setCategory(c)
+              goTab('search')
+            }}
+            onOpenTrip={openTrip}
+            onCreateTrip={() => setTripForm({})}
+            onOpenFavorites={() => {
+              setMySub('favorites')
+              setActiveTripId(null)
+              goTab('my')
+            }}
+          />
+        )}
+
+        {tab === 'search' && (
+          <section className="container">
+            <div className="page-title">
+              <h2>관광지 검색</h2>
+              <p className="muted">마음에 드는 곳을 날짜별 일정에 담아보세요.</p>
             </div>
             <FilterBar
               query={query} onQuery={setQuery}
@@ -142,7 +184,7 @@ export default function App() {
             <p className="result-count muted">관광지 {filtered.length}곳</p>
             {filtered.length ? renderGrid(filtered) : (
               <div className="empty">
-                <div className="empty-icon">🧭</div>
+                <div className="empty-icon"><Compass size={44} strokeWidth={1.5} aria-hidden="true" /></div>
                 <p>검색 결과가 없어요.</p>
                 <button type="button" className="btn" onClick={() => { setQuery(''); setRegion('전체'); setCategory('전체') }}>필터 초기화</button>
               </div>
@@ -150,48 +192,85 @@ export default function App() {
           </section>
         )}
 
-        {tab === 'favorites' && (
-          <section>
-            <div className="section-head">
-              <div>
-                <h2>즐겨찾기</h2>
-                <p className="muted">{favoriteList.length}곳 저장됨</p>
-              </div>
+        {tab === 'my' && (
+          activeTrip ? (
+            <div className="container">
+              <TripDetail
+                trip={activeTrip}
+                favorites={favorites}
+                onUpdate={updateTrip}
+                onEdit={() => setTripForm({ trip: activeTrip })}
+                onDelete={() => deleteTrip(activeTrip)}
+                onBack={() => setActiveTripId(null)}
+                notify={notify}
+              />
             </div>
-            {favoriteList.length ? renderGrid(favoriteList) : (
-              <div className="empty">
-                <div className="empty-icon">♡</div>
-                <p>즐겨찾기한 관광지가 없어요.</p>
-                <p className="muted">관광지 카드의 ♡ 버튼을 눌러 저장해 보세요.</p>
-                <button type="button" className="btn btn-primary" onClick={() => goTab('explore')}>관광지 둘러보기</button>
+          ) : (
+            <>
+              <div className="purple-band my-band">
+                <div className="band-inner">
+                  <p className="band-hello">안녕하세요,</p>
+                  <h2 className="band-title">나의 여행</h2>
+                  <p className="band-sub">여행 계획과 즐겨찾기를 한눈에 확인하세요.</p>
+                  <div className="band-stats">
+                    <div><span>여행</span><strong>{trips.length}<small>개</small></strong></div>
+                    <div><span>담은 장소</span><strong>{placeCount}<small>곳</small></strong></div>
+                    <div><span>즐겨찾기</span><strong>{favorites.length}<small>곳</small></strong></div>
+                  </div>
+                </div>
               </div>
-            )}
-          </section>
+              <div className="container">
+                <div className="segmented my-tabs" role="tablist">
+                  <button type="button" role="tab" aria-selected={mySub === 'trips'} className={mySub === 'trips' ? 'active' : ''} onClick={() => setMySub('trips')}>
+                    여행 일정
+                  </button>
+                  <button type="button" role="tab" aria-selected={mySub === 'favorites'} className={mySub === 'favorites' ? 'active' : ''} onClick={() => setMySub('favorites')}>
+                    즐겨찾기 {favorites.length > 0 && <em className="seg-count">{favorites.length}</em>}
+                  </button>
+                </div>
+                {mySub === 'trips' ? (
+                  <TripList trips={trips} onOpen={openTrip} onCreate={() => setTripForm({})} />
+                ) : favoriteList.length ? (
+                  renderGrid(favoriteList)
+                ) : (
+                  <div className="empty">
+                    <div className="empty-icon"><Heart size={44} strokeWidth={1.5} aria-hidden="true" /></div>
+                    <p>즐겨찾기한 관광지가 없어요.</p>
+                    <p className="muted">관광지 카드의 하트 버튼을 눌러 저장해 보세요.</p>
+                    <button type="button" className="btn btn-primary" onClick={() => goTab('search')}>관광지 둘러보기</button>
+                  </div>
+                )}
+              </div>
+            </>
+          )
         )}
 
-        {tab === 'trips' && (
-          activeTrip ? (
-            <TripDetail
-              trip={activeTrip}
+        {tab === 'settings' && (
+          <div className="container">
+            <SettingsView
+              trips={trips}
               favorites={favorites}
-              onUpdate={updateTrip}
-              onEdit={() => setTripForm({ trip: activeTrip })}
-              onDelete={() => deleteTrip(activeTrip)}
-              onBack={() => setActiveTripId(null)}
               notify={notify}
+              onImport={({ trips: t, favorites: f }) => {
+                setTrips(t)
+                setFavorites(f)
+                setActiveTripId(null)
+              }}
+              onReset={() => {
+                setTrips([])
+                setFavorites([])
+                setActiveTripId(null)
+              }}
             />
-          ) : (
-            <TripList trips={trips} onOpen={setActiveTripId} onCreate={() => setTripForm({})} />
-          )
+          </div>
         )}
       </main>
 
       <nav className="bottom-nav" aria-label="하단 메뉴">
         {TABS.map((t) => (
-          <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => goTab(t.id)}>
-            <span className="bn-icon">{t.icon}</span>
+          <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => goTab(t.id)}>
+            <TabIcon tab={t} active={tab === t.id} />
             <span>{t.label}</span>
-            {t.id === 'favorites' && favorites.length > 0 && <em className="nav-count">{favorites.length}</em>}
           </button>
         ))}
       </nav>

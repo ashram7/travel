@@ -1,10 +1,11 @@
+import { Search, X } from 'lucide-react'
 import { CATEGORIES, REGIONS } from '../data/attractions'
 
 export default function FilterBar({ query, onQuery, region, onRegion, category, onCategory, showRegion = true }) {
   return (
     <div className="filter-bar">
       <div className="search-box">
-        <span aria-hidden="true">🔍</span>
+        <Search size={20} className="ic" aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -13,7 +14,7 @@ export default function FilterBar({ query, onQuery, region, onRegion, category, 
           aria-label="관광지 검색"
         />
         {query && (
-          <button type="button" className="icon-btn small" onClick={() => onQuery('')} aria-label="검색어 지우기">✕</button>
+          <button type="button" className="icon-btn small" onClick={() => onQuery('')} aria-label="검색어 지우기"><X size={18} /></button>
         )}
       </div>
       {showRegion && (

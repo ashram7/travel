@@ -57,7 +57,7 @@ export function resizeDays(days, count) {
 export function calcBudget(trip) {
   const scheduleTotal = trip.days.flat().reduce((s, i) => s + (Number(i.cost) || 0), 0)
   const byCategory = [
-    { id: 'activity', label: '입장료·활동', emoji: '🎟️', color: '#0f766e', amount: scheduleTotal },
+    { id: 'activity', label: '입장료·활동', color: '#5C1680', amount: scheduleTotal },
     ...EXPENSE_CATEGORIES.map((c) => ({
       ...c,
       amount: trip.expenses

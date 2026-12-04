@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { X } from 'lucide-react'
 
 export default function Modal({ title, onClose, children, footer, wide = false }) {
   const closeRef = useRef(onClose)
@@ -20,7 +21,7 @@ export default function Modal({ title, onClose, children, footer, wide = false }
       <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">✕</button>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기"><X size={20} /></button>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}

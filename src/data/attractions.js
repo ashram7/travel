@@ -6,14 +6,6 @@ export const REGIONS = ['서울', '부산', '제주', '경주', '강릉', '전�
 
 export const CATEGORIES = ['역사', '자연', '도시', '문화', '체험']
 
-export const CATEGORY_EMOJI = {
-  역사: '🏯',
-  자연: '🌿',
-  도시: '🏙️',
-  문화: '🎨',
-  체험: '🎡',
-}
-
 export const ATTRACTIONS = [
   // 서울
   { id: 'seoul-gyeongbokgung', region: '서울', name: '경복궁', wiki: '경복궁', category: '역사', fee: 3000, hours: 2, desc: '조선 왕조의 법궁. 수문장 교대식과 한복 입고 궁궐 산책이 인기입니다.', tags: ['궁궐', '한복', '야간개장'] },
@@ -73,9 +65,9 @@ export const ATTRACTIONS = [
 export const ATTRACTION_MAP = Object.fromEntries(ATTRACTIONS.map((a) => [a.id, a]))
 
 export const EXPENSE_CATEGORIES = [
-  { id: 'transport', label: '교통', emoji: '🚆', color: '#0ea5e9' },
-  { id: 'lodging', label: '숙박', emoji: '🏨', color: '#8b5cf6' },
-  { id: 'food', label: '식비', emoji: '🍜', color: '#f97316' },
-  { id: 'shopping', label: '쇼핑', emoji: '🛍️', color: '#ec4899' },
-  { id: 'etc', label: '기타', emoji: '📦', color: '#64748b' },
+  { id: 'transport', label: '교통', color: '#996EB0' },
+  { id: 'lodging', label: '숙박', color: '#BEA2CC' },
+  { id: 'food', label: '식비', color: '#FFC926' },
+  { id: 'shopping', label: '쇼핑', color: '#E59A00' },
+  { id: 'etc', label: '기타', color: '#9E9E9E' },
 ]
